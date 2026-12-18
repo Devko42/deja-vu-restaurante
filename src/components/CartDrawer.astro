@@ -1,0 +1,343 @@
+---
+import { siteConfig } from "../data/site";
+---
+
+<!-- Botón flotante de Mi Pedido (aparece cuando hay al menos 1 producto) -->
+<button
+  id="floating-cart-btn"
+  type="button"
+  data-open-cart
+  class="hidden fixed bottom-22 right-6 z-40 items-center gap-3 px-5 py-3 rounded-full bg-amber-500 text-neutral-950 font-semibold shadow-2xl shadow-amber-500/30 hover:bg-amber-400 hover:scale-105 transition-all cursor-pointer"
+>
+  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+  </svg>
+  <span class="text-sm">Ver pedido (<span id="floating-cart-count">0</span>)</span>
+  <span id="floating-cart-total" class="text-xs px-2 py-0.5 rounded-full bg-neutral-950/15 font-bold">$0</span>
+</button>
+
+<!-- Toast de confirmación al agregar -->
+<div
+  id="cart-toast"
+  class="pointer-events-none fixed bottom-6 left-1/2 -translate-x-1/2 z-50 opacity-0 translate-y-4 transition-all duration-300 px-5 py-2.5 rounded-full bg-neutral-900 border border-amber-400/40 text-amber-300 text-xs sm:text-sm font-medium shadow-2xl"
+>
+  Agregado a tu pedido
+</div>
+
+<!-- Overlay + Panel lateral del pedido -->
+<div id="cart-modal" class="hidden fixed inset-0 z-50" data-whatsapp={siteConfig.whatsappNumber}>
+  <div id="cart-backdrop" class="absolute inset-0 bg-black/70 backdrop-blur-sm"></div>
+
+  <aside class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-neutral-950 border-l border-white/10 shadow-2xl flex flex-col">
+    <!-- Header -->
+    <div class="p-5 border-b border-white/10 flex items-center justify-between">
+      <div>
+        <h3 class="text-xl font-semibold text-white font-serif-editorial">Tu Pedido</h3>
+        <p class="text-xs text-neutral-400">Agrega comida, postres o bebidas y envíalo por WhatsApp</p>
+      </div>
+      <button
+        id="close-cart-btn"
+        type="button"
+        aria-label="Cerrar pedido"
+        class="p-2 rounded-lg border border-white/10 text-neutral-400 hover:text-white hover:bg-white/10 cursor-pointer"
+      >
+        ✕
+      </button>
+    </div>
+
+    <!-- Lista de productos -->
+    <div id="cart-items-container" class="flex-1 overflow-y-auto p-5 space-y-3">
+      <!-- Se llena dinámicamente con JS -->
+    </div>
+
+    <!-- Footer con datos de entrega y botón WhatsApp -->
+    <div class="p-5 border-t border-white/10 bg-neutral-900/70 space-y-4">
+      <div class="space-y-2.5">
+        <div class="grid grid-cols-2 gap-2">
+          <input
+            id="cart-cliente"
+            type="text"
+            placeholder="Tu nombre"
+            class="px-3 py-2 rounded-lg bg-neutral-950 border border-white/15 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-amber-400"
+          />
+          <select
+            id="cart-modalidad"
+            class="px-3 py-2 rounded-lg bg-neutral-950 border border-white/15 text-xs text-white focus:outline-none focus:border-amber-400"
+          >
+            <option value="Domicilio">Domicilio</option>
+            <option value="Recoger en local">Recoger en local</option>
+            <option value="Para mesa">Para mesa</option>
+          </select>
+        </div>
+        <input
+          id="cart-direccion"
+          type="text"
+          placeholder="Dirección o nota (ej. sabor de latte, borde michelada...)"
+          class="w-full px-3 py-2 rounded-lg bg-neutral-950 border border-white/15 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-amber-400"
+        />
+      </div>
+
+      <div class="flex items-center justify-between pt-2 border-t border-white/10">
+        <span class="text-sm text-neutral-300">Total estimado</span>
+        <span id="cart-subtotal" class="text-xl font-bold text-amber-400">$0</span>
+      </div>
+
+      <div class="flex gap-2">
+        <button
+          id="clear-cart-btn"
+          type="button"
+          class="px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-neutral-400 hover:text-white text-xs font-medium cursor-pointer"
+        >
+          Vaciar
+        </button>
+        <button
+          id="send-whatsapp-order"
+          type="button"
+          class="flex-1 py-3 px-4 rounded-xl bg-emerald-500 text-neutral-950 font-semibold text-sm hover:bg-emerald-400 transition-colors cursor-pointer"
+        >
+          Enviar pedido por WhatsApp
+        </button>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<script>
+  interface CartItem {
+    id: string;
+    name: string;
+    price: number;
+    qty: number;
+  }
+
+  const STORAGE_KEY = "dejavu_velez_cart_v1";
+
+  const modal = document.getElementById("cart-modal");
+  const WHATSAPP_NUMBER = modal?.dataset.whatsapp ?? "573028435291";
+  const backdrop = document.getElementById("cart-backdrop");
+  const closeBtn = document.getElementById("close-cart-btn");
+  const clearBtn = document.getElementById("clear-cart-btn");
+  const sendBtn = document.getElementById("send-whatsapp-order");
+  const container = document.getElementById("cart-items-container");
+  const subtotalEl = document.getElementById("cart-subtotal");
+  const floatingBtn = document.getElementById("floating-cart-btn");
+  const floatingCount = document.getElementById("floating-cart-count");
+  const floatingTotal = document.getElementById("floating-cart-total");
+  const toast = document.getElementById("cart-toast");
+  const badges = document.querySelectorAll<HTMLElement>("[data-cart-badge]");
+
+  let cart: CartItem[] = [];
+  let toastTimeout: number | undefined;
+
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) cart = JSON.parse(saved);
+  } catch {
+    cart = [];
+  }
+
+  const formatMoney = (n: number) => `$${n.toLocaleString("es-CO")}`;
+
+  function saveCart() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cart));
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  function showToast(msg: string) {
+    if (!toast) return;
+    toast.textContent = msg;
+    toast.classList.remove("opacity-0", "translate-y-4");
+    toast.classList.add("opacity-100", "translate-y-0");
+    window.clearTimeout(toastTimeout);
+    toastTimeout = window.setTimeout(() => {
+      toast.classList.add("opacity-0", "translate-y-4");
+      toast.classList.remove("opacity-100", "translate-y-0");
+    }, 1800);
+  }
+
+  function renderCart() {
+    const totalQty = cart.reduce((acc, item) => acc + item.qty, 0);
+    const totalPrice = cart.reduce((acc, item) => acc + item.price * item.qty, 0);
+
+    badges.forEach((b) => {
+      b.textContent = String(totalQty);
+      if (totalQty > 0) {
+        b.classList.remove("hidden");
+        b.classList.add("inline-flex");
+      } else {
+        b.classList.add("hidden");
+        b.classList.remove("inline-flex");
+      }
+    });
+
+    if (floatingBtn && floatingCount && floatingTotal) {
+      floatingCount.textContent = String(totalQty);
+      floatingTotal.textContent = formatMoney(totalPrice);
+      if (totalQty > 0) {
+        floatingBtn.classList.remove("hidden");
+        floatingBtn.classList.add("flex");
+      } else {
+        floatingBtn.classList.add("hidden");
+        floatingBtn.classList.remove("flex");
+      }
+    }
+
+    if (subtotalEl) {
+      subtotalEl.textContent = formatMoney(totalPrice);
+    }
+
+    if (!container) return;
+
+    if (cart.length === 0) {
+      container.innerHTML = `
+        <div class="text-center py-14 text-neutral-500 text-sm">
+          <p class="text-3xl mb-3">🍽️</p>
+          <p>Tu pedido está vacío.</p>
+          <p class="text-xs mt-1">Usa el botón <span class="text-amber-400">+ Agregar</span> en cualquier plato o bebida.</p>
+        </div>
+      `;
+      return;
+    }
+
+    container.innerHTML = cart
+      .map(
+        (item) => `
+        <div class="p-3.5 rounded-xl bg-neutral-900 border border-white/10 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="text-sm font-medium text-white truncate">${item.name}</p>
+            <p class="text-xs text-amber-400 mt-0.5">
+              ${item.price > 0 ? formatMoney(item.price) + " c/u" : "Precio a consultar"}
+            </p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              data-qty-dec="${item.id}"
+              class="w-7 h-7 rounded-lg bg-white/10 text-white hover:bg-amber-500 hover:text-neutral-950 font-bold text-sm cursor-pointer"
+            >−</button>
+            <span class="w-5 text-center text-sm font-semibold text-white">${item.qty}</span>
+            <button
+              type="button"
+              data-qty-inc="${item.id}"
+              class="w-7 h-7 rounded-lg bg-white/10 text-white hover:bg-amber-500 hover:text-neutral-950 font-bold text-sm cursor-pointer"
+            >+</button>
+          </div>
+        </div>
+      `
+      )
+      .join("");
+  }
+
+  function addItem(id: string, name: string, price: number) {
+    const existing = cart.find((i) => i.id === id);
+    if (existing) {
+      existing.qty += 1;
+    } else {
+      cart.push({ id, name, price, qty: 1 });
+    }
+    saveCart();
+    renderCart();
+    showToast(`✓ ${name} agregado`);
+  }
+
+  function openCart() {
+    modal?.classList.remove("hidden");
+    document.body.classList.add("overflow-hidden");
+  }
+
+  function closeCart() {
+    modal?.classList.add("hidden");
+    document.body.classList.remove("overflow-hidden");
+  }
+
+  document.addEventListener("click", (e) => {
+    const target = e.target as HTMLElement | null;
+    if (!target) return;
+
+    const addBtn = target.closest<HTMLElement>("[data-add-to-cart]");
+    if (addBtn) {
+      const id = addBtn.dataset.itemId ?? "";
+      const name = addBtn.dataset.itemName ?? "";
+      const price = Number(addBtn.dataset.itemPrice ?? 0);
+      if (id && name) addItem(id, name, price);
+      return;
+    }
+
+    if (target.closest("[data-open-cart]")) {
+      openCart();
+      return;
+    }
+
+    const incBtn = target.closest<HTMLElement>("[data-qty-inc]");
+    if (incBtn) {
+      const id = incBtn.dataset.qtyInc;
+      const item = cart.find((i) => i.id === id);
+      if (item) {
+        item.qty += 1;
+        saveCart();
+        renderCart();
+      }
+      return;
+    }
+
+    const decBtn = target.closest<HTMLElement>("[data-qty-dec]");
+    if (decBtn) {
+      const id = decBtn.dataset.qtyDec;
+      const idx = cart.findIndex((i) => i.id === id);
+      if (idx !== -1) {
+        cart[idx].qty -= 1;
+        if (cart[idx].qty <= 0) cart.splice(idx, 1);
+        saveCart();
+        renderCart();
+      }
+    }
+  });
+
+  backdrop?.addEventListener("click", closeCart);
+  closeBtn?.addEventListener("click", closeCart);
+
+  clearBtn?.addEventListener("click", () => {
+    cart = [];
+    saveCart();
+    renderCart();
+  });
+
+  sendBtn?.addEventListener("click", () => {
+    if (cart.length === 0) {
+      showToast("Agrega al menos un plato antes de enviar");
+      return;
+    }
+
+    const cliente = (document.getElementById("cart-cliente") as HTMLInputElement | null)?.value.trim() ?? "";
+    const modalidad = (document.getElementById("cart-modalidad") as HTMLSelectElement | null)?.value ?? "Domicilio";
+    const direccion = (document.getElementById("cart-direccion") as HTMLInputElement | null)?.value.trim() ?? "";
+
+    const totalPrice = cart.reduce((acc, item) => acc + item.price * item.qty, 0);
+
+    let msg = `Hola Déjà Vu Vélez, quiero hacer el siguiente pedido (${modalidad}):
+
+`;
+    cart.forEach((item) => {
+      const lineTotal = item.price > 0 ? ` — ${formatMoney(item.price * item.qty)}` : " — (Consultar precio)";
+      msg += `• ${item.qty}x ${item.name}${lineTotal}
+`;
+    });
+    msg += `
+Total estimado: ${formatMoney(totalPrice)}`;
+    if (cliente) msg += `
+Nombre: ${cliente}`;
+    if (direccion) msg += `
+Dirección / Nota: ${direccion}`;
+
+    window.open(
+      `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`,
+      "_blank",
+      "noopener,noreferrer"
+    );
+  });
+
+  renderCart();
+</script>

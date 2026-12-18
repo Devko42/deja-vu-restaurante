@@ -1,0 +1,139 @@
+---
+import { menuCategories, menuGroups } from "../data/menu";
+
+const currentPath = Astro.url.pathname.replace(/\/$/, "");
+---
+
+<button
+  id="open-menu-sidebar"
+  type="button"
+  aria-label="Abrir menú de categorías"
+  class="fixed left-3 top-24 z-40 flex items-center gap-2 px-3 py-2.5 rounded-xl bg-neutral-900/90 border border-amber-500/30 text-amber-300 hover:bg-amber-500 hover:text-neutral-950 shadow-xl backdrop-blur-md transition-all cursor-pointer"
+>
+  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10" />
+  </svg>
+  <span class="hidden sm:inline text-xs font-semibold tracking-wide uppercase">Carta</span>
+</button>
+
+<div
+  id="menu-sidebar-backdrop"
+  class="hidden fixed inset-0 z-40 bg-black/60 backdrop-blur-xs"
+></div>
+
+<aside
+  id="menu-sidebar"
+  class="fixed top-0 left-0 bottom-0 z-50 w-72 max-w-[85vw] bg-neutral-950/95 border-r border-white/10 backdrop-blur-xl shadow-2xl transform -translate-x-full transition-transform duration-300 ease-out flex flex-col"
+>
+  <div class="h-20 px-5 border-b border-white/10 flex items-center justify-between shrink-0">
+    <a href="/" class="flex items-center gap-2.5">
+      <img
+        src="/images/logo.png"
+        alt="Déjà Vu"
+        class="w-10 h-10 rounded-full object-cover ring-1 ring-amber-400/40"
+      />
+      <div>
+        <p class="text-sm font-semibold tracking-[0.18em] text-white font-serif-editorial">DÉJÀ VU</p>
+        <p class="text-[11px] text-amber-400">Categorías de la carta</p>
+      </div>
+    </a>
+    <button
+      id="close-menu-sidebar"
+      type="button"
+      aria-label="Cerrar menú lateral"
+      class="p-2 rounded-lg text-neutral-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+    >
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+      </svg>
+    </button>
+  </div>
+
+  <nav class="flex-1 overflow-y-auto p-4 space-y-6">
+    <a
+      href="/"
+      class={`flex items-center gap-2 px-3 py-2 rounded-xl text-sm transition-all ${
+        currentPath === "" || currentPath === "/"
+          ? "bg-amber-500/20 text-amber-300 font-semibold"
+          : "text-neutral-300 hover:bg-white/10 hover:text-white"
+      }`}
+    >
+      <span>🏠</span>
+      <span>Inicio</span>
+    </a>
+
+    {menuGroups.map((group) => {
+      const groupCats = menuCategories.filter((c) => c.group === group.id);
+      return (
+        <div>
+          <p class="px-3 mb-2 text-[11px] uppercase tracking-[0.2em] text-amber-400/80 font-semibold">
+            {group.label}
+          </p>
+          <div class="space-y-1">
+            {groupCats.map((cat) => {
+              const href = `/menu/${cat.id}`;
+              const isActive = currentPath === href;
+              return (
+                <a
+                  href={href}
+                  class={`w-full px-3 py-2.5 rounded-xl text-sm transition-all flex items-center justify-between gap-2 ${
+                    isActive
+                      ? "bg-amber-500 text-neutral-950 font-semibold"
+                      : "text-neutral-300 hover:bg-white/10 hover:text-white"
+                  }`}
+                >
+                  <span class="truncate">{cat.title}</span>
+                  <span
+                    class={`text-[11px] px-1.5 py-0.5 rounded-md ${
+                      isActive ? "bg-neutral-950/15 text-neutral-950" : "bg-white/5 text-neutral-400"
+                    }`}
+                  >
+                    {cat.items.length}
+                  </span>
+                </a>
+              );
+            })}
+          </div>
+        </div>
+      );
+    })}
+  </nav>
+
+  <div class="p-4 border-t border-white/10 shrink-0">
+    <button
+      type="button"
+      data-open-cart
+      id="sidebar-open-cart"
+      class="w-full py-2.5 px-4 rounded-xl bg-amber-500 text-neutral-950 font-semibold text-sm hover:bg-amber-400 transition-colors cursor-pointer"
+    >
+      Ver mi pedido
+    </button>
+  </div>
+</aside>
+
+<script>
+  const openBtn = document.getElementById("open-menu-sidebar");
+  const closeBtn = document.getElementById("close-menu-sidebar");
+  const sidebar = document.getElementById("menu-sidebar");
+  const backdrop = document.getElementById("menu-sidebar-backdrop");
+  const sidebarCartBtn = document.getElementById("sidebar-open-cart");
+
+  function openSidebar() {
+    sidebar?.classList.remove("-translate-x-full");
+    backdrop?.classList.remove("hidden");
+  }
+
+  function closeSidebar() {
+    sidebar?.classList.add("-translate-x-full");
+    backdrop?.classList.add("hidden");
+  }
+
+  openBtn?.addEventListener("click", openSidebar);
+  closeBtn?.addEventListener("click", closeSidebar);
+  backdrop?.addEventListener("click", closeSidebar);
+  sidebarCartBtn?.addEventListener("click", closeSidebar);
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeSidebar();
+  });
+</script>

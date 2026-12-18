@@ -1,0 +1,46 @@
+---
+import { siteConfig } from "../data/site";
+const year = new Date().getFullYear();
+---
+
+<footer class="border-t border-white/10 bg-neutral-950 py-12 px-4 sm:px-6">
+  <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-6 text-sm text-neutral-400">
+    <div class="flex items-center gap-3 text-center sm:text-left">
+      <img
+        src="/images/logo.png"
+        alt="Logo Déjà Vu Vélez"
+        class="w-11 h-11 rounded-full object-cover ring-1 ring-amber-400/30 shrink-0"
+      />
+      <div>
+        <p class="text-white font-semibold tracking-[0.18em] font-serif-editorial">DÉJÀ VU · VÉLEZ</p>
+        <p class="text-xs text-neutral-500 mt-0.5">
+          {siteConfig.address}
+        </p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-6 text-xs">
+      <a href={siteConfig.instagramUrl} target="_blank" rel="noopener noreferrer" class="hover:text-amber-400 transition-colors">
+        Instagram
+      </a>
+      <a href={`https://wa.me/${siteConfig.whatsappNumber}`} target="_blank" rel="noopener noreferrer" class="hover:text-amber-400 transition-colors">
+        WhatsApp
+      </a>
+      <a href={`tel:+${siteConfig.whatsappNumber}`} class="hover:text-amber-400 transition-colors">
+        {siteConfig.phoneDisplay}
+      </a>
+    </div>
+
+    <p class="text-xs text-neutral-500 text-center sm:text-right">
+      © {year} Déjà Vu Vélez · Desarrollado por{" "}
+      <a
+        href="https://wa.me/573223210007?text=Hola%20DCR%20Studio%2C%20vi%20la%20p%C3%A1gina%20de%20D%C3%A9j%C3%A0%20Vu%20y%20me%20interesa%20una%20web."
+        target="_blank"
+        rel="noopener noreferrer"
+        class="text-amber-400/90 font-medium hover:text-amber-300 underline-offset-4 hover:underline transition-colors"
+      >
+        DCR Studio
+      </a>
+    </p>
+  </div>
+</footer>

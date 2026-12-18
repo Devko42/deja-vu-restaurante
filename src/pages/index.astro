@@ -1,0 +1,26 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Navbar from "../components/Navbar.astro";
+import Hero from "../components/Hero.astro";
+import MenuSection from "../components/MenuSection.astro";
+import Reservas from "../components/Reservas.astro";
+import Ubicacion from "../components/Ubicacion.astro";
+import Footer from "../components/Footer.astro";
+import WhatsAppFloat from "../components/WhatsAppFloat.astro";
+import CartDrawer from "../components/CartDrawer.astro";
+import MenuSideBar from "../components/MenuSideBar.astro";
+---
+
+<Layout>
+  <Navbar />
+  <MenuSideBar />
+  <main>
+    <Hero />
+    <MenuSection />
+    <Reservas />
+    <Ubicacion />
+  </main>
+  <Footer />
+  <CartDrawer />
+  <WhatsAppFloat />
+</Layout>

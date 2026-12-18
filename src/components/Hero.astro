@@ -1,0 +1,118 @@
+---
+import { siteConfig } from "../data/site";
+
+const heroBg = "/images/fondo.jpg";
+---
+
+<section
+  id="inicio"
+  class="relative min-h-screen flex items-center pt-20 overflow-hidden"
+>
+  <!-- Fondo con parallax y blur progresivo -->
+  <div
+    id="hero-bg"
+    class="absolute -inset-6 bg-cover bg-center scale-110 will-change-transform"
+    style={`background-image: url('${heroBg}');`}
+  ></div>
+
+  <!-- Capa oscura que se intensifica levemente al bajar -->
+  <div
+    id="hero-overlay"
+    class="absolute inset-0 bg-gradient-to-b from-neutral-950/80 via-neutral-950/70 to-neutral-950"
+  ></div>
+
+  <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-20 w-full">
+    <div class="max-w-2xl">
+      <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs uppercase tracking-[0.2em] mb-6 backdrop-blur-sm">
+        • {siteConfig.tagline} •
+      </span>
+
+      <h1 class="text-4xl sm:text-6xl font-semibold text-white leading-tight mb-6">
+        Sabores que te hacen <span class="text-amber-400 italic">vivir el momento</span>
+      </h1>
+
+      <p class="text-neutral-300 text-base sm:text-lg leading-relaxed mb-8">
+        Crepes de sal y dulces preparados al instante, sánduches tostados con salsa de ajo,
+        waffles, milhojas de la villa, fondue para compartir, café de especialidad, granizados,
+        micheladas y cócteles en el corazón de Vélez.
+      </p>
+
+      <div class="flex flex-wrap gap-4">
+        <a
+          href="#carta-completa"
+          class="px-7 py-3.5 rounded-full bg-amber-500 text-neutral-950 font-semibold hover:bg-amber-400 transition-all shadow-lg shadow-amber-500/20"
+        >
+          Armar mi pedido
+        </a>
+        <a
+          href="#reservas"
+          class="px-7 py-3.5 rounded-full bg-white/10 border border-white/20 text-white font-medium hover:bg-white/20 backdrop-blur-md transition-all"
+        >
+          Reservar una mesa
+        </a>
+      </div>
+    </div>
+
+    <div class="mt-14 grid grid-cols-1 sm:grid-cols-3 gap-4 p-5 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md">
+      <div class="flex items-start gap-3">
+        <span class="text-amber-400 text-xl" aria-hidden="true">📍</span>
+        <div>
+          <p class="text-xs uppercase tracking-wider text-neutral-400">Ubicación</p>
+          <p class="text-sm text-white font-medium">{siteConfig.addressShort}</p>
+        </div>
+      </div>
+      <div class="flex items-start gap-3">
+        <span class="text-amber-400 text-xl" aria-hidden="true">🕒</span>
+        <div>
+          <p class="text-xs uppercase tracking-wider text-neutral-400">Horario</p>
+          <p class="text-sm text-white font-medium">Todos los días · 4:00 p.m. – 11:00 p.m.</p>
+        </div>
+      </div>
+      <div class="flex items-start gap-3">
+        <span class="text-amber-400 text-xl" aria-hidden="true">🍽️</span>
+        <div>
+          <p class="text-xs uppercase tracking-wider text-neutral-400">Pedidos & Reservas</p>
+          <p class="text-sm text-white font-medium">WhatsApp 302 843 5291</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const heroSection = document.getElementById("inicio");
+  const heroBg = document.getElementById("hero-bg");
+  const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if (heroSection && heroBg && !prefersReducedMotion) {
+    let ticking = false;
+
+    const updateHeroScroll = () => {
+      const scrollY = window.scrollY;
+      const heroHeight = heroSection.offsetHeight || window.innerHeight;
+      const progress = Math.min(Math.max(scrollY / heroHeight, 0), 1);
+
+      // Movimiento parallax hacia abajo (hasta 140px) + zoom suave
+      const translateY = progress * 140;
+      const scale = 1.1 + progress * 0.08;
+      // Difuminado progresivo (de 0px a 12px)
+      const blur = progress * 12;
+
+      heroBg.style.transform = `translate3d(0, ${translateY.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
+      heroBg.style.filter = `blur(${blur.toFixed(2)}px)`;
+
+      ticking = false;
+    };
+
+    const onScroll = () => {
+      if (!ticking) {
+        window.requestAnimationFrame(updateHeroScroll);
+        ticking = true;
+      }
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    updateHeroScroll();
+  }
+</script>

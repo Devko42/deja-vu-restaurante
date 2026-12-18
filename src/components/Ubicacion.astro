@@ -1,0 +1,67 @@
+---
+import { siteConfig } from "../data/site";
+---
+
+<section id="ubicacion" class="py-24 px-4 sm:px-6 max-w-6xl mx-auto">
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+    <div>
+      <p class="text-amber-400 text-xs uppercase tracking-[0.25em] mb-3">Visítanos</p>
+      <h2 class="text-3xl sm:text-4xl font-semibold text-white mb-6">
+        En la Antigua Casona de Vélez
+      </h2>
+      <p class="text-neutral-400 text-sm sm:text-base leading-relaxed mb-8">
+        Un lugar para volver una y otra vez. Te esperamos para disfrutar una tarde de café y
+        postres, una cena especial con crepes y sánduches o una noche de granizados, micheladas y cócteles.
+      </p>
+
+      <div class="space-y-4 text-sm">
+        <div class="p-4 rounded-2xl bg-white/5 border border-white/10">
+          <p class="text-xs uppercase tracking-wider text-amber-400 mb-1">Dirección</p>
+          <p class="text-white font-medium">{siteConfig.address}</p>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-white/5 border border-white/10">
+          <p class="text-xs uppercase tracking-wider text-amber-400 mb-1">Teléfono y WhatsApp</p>
+          <a href={`tel:+${siteConfig.whatsappNumber}`} class="text-white font-medium hover:text-amber-400 transition-colors">
+            {siteConfig.phoneDisplay}
+          </a>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-white/5 border border-white/10">
+          <p class="text-xs uppercase tracking-wider text-amber-400 mb-1">Horario de atención</p>
+          <p class="text-white font-medium">{siteConfig.hoursWeek}</p>
+          <p class="text-neutral-400 text-xs mt-1">{siteConfig.hoursWeekend}</p>
+        </div>
+      </div>
+
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a
+          href={`https://www.google.com/maps/search/?api=1&query=${siteConfig.mapsQuery}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="px-6 py-3 rounded-full bg-amber-500 text-neutral-950 font-semibold text-sm hover:bg-amber-400 transition-colors"
+        >
+          Cómo llegar en Google Maps
+        </a>
+        <a
+          href={siteConfig.instagramUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="px-6 py-3 rounded-full bg-white/10 border border-white/15 text-white font-medium text-sm hover:bg-white/20 transition-colors"
+        >
+          {siteConfig.instagramHandle}
+        </a>
+      </div>
+    </div>
+
+    <div class="rounded-3xl overflow-hidden border border-white/10 h-[380px] lg:h-[440px] bg-neutral-900 shadow-2xl">
+      <iframe
+        title="Mapa de Déjà Vu Vélez"
+        src={`https://www.google.com/maps?q=${siteConfig.mapsQuery}&output=embed`}
+        class="w-full h-full border-0 grayscale-[20%] contrast-[1.05]"
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+      ></iframe>
+    </div>
+  </div>
+</section>

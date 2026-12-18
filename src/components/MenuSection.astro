@@ -1,0 +1,136 @@
+---
+import { highlightedDishes, menuCategories, menuGroups } from "../data/menu";
+import { siteConfig } from "../data/site";
+---
+
+<section id="menu" class="py-24 px-4 sm:px-6 max-w-6xl mx-auto">
+  <div class="text-center max-w-2xl mx-auto mb-12 reveal">
+    <p class="text-amber-400 text-xs uppercase tracking-[0.25em] mb-3">Nuestra Carta Oficial</p>
+    <h2 class="text-3xl sm:text-4xl font-semibold text-white mb-4">
+      Calidez, sabor y buenos momentos
+    </h2>
+    <p class="text-neutral-400 text-sm sm:text-base">
+      Agrega platos, postres y bebidas a tu pedido y envíalo en un solo mensaje por WhatsApp.
+    </p>
+  </div>
+
+  <!-- Favoritos visuales -->
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-20">
+    {highlightedDishes.map((dish, index) => (
+      <article
+        style={`transition-delay: ${(index % 3) * 90}ms;`}
+        class="reveal group rounded-2xl overflow-hidden bg-neutral-900/70 border border-white/10 hover:border-amber-500/40 transition-all duration-300 flex flex-col"
+      >
+        <div class="relative h-52 overflow-hidden">
+          <img
+            src={dish.img}
+            alt={dish.name}
+            loading="lazy"
+            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          />
+          <span class="absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-medium bg-neutral-950/80 text-amber-300 backdrop-blur-sm border border-amber-400/20">
+            {dish.category}
+          </span>
+        </div>
+        <div class="p-6 flex-1 flex flex-col justify-between">
+          <div>
+            <div class="flex items-start justify-between gap-2 mb-2">
+              <h3 class="text-lg font-semibold text-white">{dish.name}</h3>
+              <span class="text-amber-400 font-semibold text-sm whitespace-nowrap">{dish.priceDisplay}</span>
+            </div>
+            <p class="text-neutral-400 text-sm leading-relaxed">{dish.desc}</p>
+          </div>
+          <button
+            type="button"
+            data-add-to-cart
+            data-item-id={dish.id}
+            data-item-name={dish.name}
+            data-item-price={dish.price}
+            class="mt-5 w-full py-2.5 px-4 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-300 hover:bg-amber-500 hover:text-neutral-950 text-xs uppercase tracking-wider font-semibold transition-all cursor-pointer"
+          >
+            + Agregar al pedido
+          </button>
+        </div>
+      </article>
+    ))}
+  </div>
+
+  <!-- Explorar por categoría -->
+  <div id="carta-completa" class="space-y-12">
+    <div class="text-center max-w-xl mx-auto reveal">
+      <h3 class="text-2xl sm:text-3xl font-semibold text-white">Explora nuestra carta</h3>
+      <p class="text-neutral-400 text-sm mt-2">
+        Elige una sección para ver todos sus platos o usa el botón <strong class="text-amber-300">☰ Carta</strong> en el lateral.
+      </p>
+    </div>
+
+    {menuGroups.map((group) => {
+      const groupCats = menuCategories.filter((c) => c.group === group.id);
+      return (
+        <div class="reveal">
+          <h4 class="text-xs uppercase tracking-[0.25em] text-amber-400/90 font-semibold mb-4">
+            {group.label}
+          </h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {groupCats.map((cat) => (
+              <a
+                href={`/menu/${cat.id}`}
+                class="group p-5 rounded-2xl bg-neutral-900/60 border border-white/10 hover:border-amber-400/50 hover:bg-neutral-900 transition-all flex items-center justify-between gap-4"
+              >
+                <div class="min-w-0">
+                  <p class="text-base sm:text-lg font-semibold text-white group-hover:text-amber-300 transition-colors truncate font-serif-editorial">
+                    {cat.title}
+                  </p>
+                  <p class="text-xs text-neutral-400 mt-1">
+                    {cat.items.length} opciones disponibles
+                  </p>
+                </div>
+                <span class="shrink-0 w-9 h-9 rounded-full bg-white/5 group-hover:bg-amber-500 text-amber-400 group-hover:text-neutral-950 flex items-center justify-center transition-all">
+                  →
+                </span>
+              </a>
+            ))}
+          </div>
+        </div>
+      );
+    })}
+  </div>
+
+  <!-- Banner de Experiencia -->
+  <div id="experiencia" class="reveal mt-20 rounded-3xl p-8 sm:p-12 bg-gradient-to-r from-amber-500/15 via-neutral-900 to-neutral-900 border border-amber-500/20 flex flex-col md:flex-row items-center justify-between gap-8">
+    <div class="max-w-xl">
+      <span class="text-amber-400 text-xs uppercase tracking-[0.25em]">Café · Postres · Coctelería</span>
+      <h3 class="text-2xl sm:text-3xl font-semibold text-white mt-2 mb-3">
+        Un espacio acogedor para compartir tardes y noches en Vélez
+      </h3>
+      <p class="text-neutral-300 text-sm sm:text-base">
+        Desde un café campesino o un fondue en pareja hasta peceras de granizado, micheladas y
+        cócteles con amigos. Sigue nuestras novedades y fechas especiales en redes.
+      </p>
+    </div>
+    <a
+      href={siteConfig.instagramUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="shrink-0 px-6 py-3.5 rounded-full bg-white text-neutral-950 font-semibold hover:bg-amber-400 transition-colors"
+    >
+      Seguir a {siteConfig.instagramHandle}
+    </a>
+  </div>
+</section>
+
+<script>
+  const revealElements = document.querySelectorAll<HTMLElement>(".reveal");
+  const revealObserver = new IntersectionObserver(
+    (entries, obs) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          obs.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.1, rootMargin: "0px 0px -30px 0px" }
+  );
+  revealElements.forEach((el) => revealObserver.observe(el));
+</script>

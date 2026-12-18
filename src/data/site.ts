@@ -1,0 +1,15 @@
+export const siteConfig = {
+  name: "Déjà Vu",
+  subtitle: "Restaurante · Café · Bar",
+  tagline: "Un lugar para volver una y otra vez",
+  address: "Calle 9 # 4-105 (Antigua Casona), Vélez, Santander",
+  addressShort: "Calle 9 # 4-105 · Antigua Casona",
+  whatsappNumber: "573028435291",
+  phoneDisplay: "+57 302 843 5291",
+  instagramHandle: "@dejavu_velz",
+  instagramUrl: "https://www.instagram.com/dejavu_velz/",
+  facebookUrl: "https://www.facebook.com/dejavu_velz/",
+  hoursWeek: "Todos los días: 4:00 p.m. – 11:00 p.m.",
+  hoursWeekend: "Fines de semana y festivos: horario extendido",
+  mapsQuery: "Deja+Vu+Restaurante+Cafe+Bar+Calle+9+4-105+Velez+Santander",
+};

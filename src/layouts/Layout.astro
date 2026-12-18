@@ -1,0 +1,35 @@
+---
+import "../styles/global.css";
+import { siteConfig } from "../data/site";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = `${siteConfig.name} Vélez | ${siteConfig.subtitle}`,
+  description = "Déjà Vu Restaurante, Café y Bar en Vélez, Santander. Un lugar para volver una y otra vez. Crepes, sánduches, waffles, milhojas, fondue, café, granizados, micheladas y cócteles.",
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="es" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/png" href="/images/logo.png" />
+    <title>{title}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Lora:ital,wght@0,500;0,600;0,700;1,400&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-neutral-950 text-neutral-100 font-['Inter',sans-serif] antialiased selection:bg-amber-500/30 selection:text-amber-200">
+    <slot />
+  </body>
+</html>
